@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASTONE 抽獎轉盤</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap');
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── ASTONE Brand Colors ────────────────────
+   Red   : #D0222A
+   Blue  : #1A3D9C
+   White : #FFFFFF
+   Dark  : #111111
+────────────────────────────────────────── */
+:root {
+  --red:    #D0222A;
+  --red2:   #A5181E;
+  --blue:   #1A3D9C;
+  --blue2:  #122E78;
+  --white:  #FFFFFF;
+  --dark:   #111111;
+  --light:  #F4F6FB;
+  --border: #DDE2EF;
+  --muted:  #6B7A99;
+  --text:   #111111;
+}
+
+body {
+  font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
+  background: #F2F4FA;
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Header ─────────────────────────────────── */
+header {
+  background: #fff;
+  border-bottom: 3px solid transparent;
+  border-image: linear-gradient(90deg, var(--red) 50%, var(--blue) 50%) 1;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 68px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+
+/* ASTONE Logo SVG in header */
+.logo-area {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.logo-svg-wrap {
+  height: 50px;
+  width: auto;
+  display: flex;
+  align-items: center;
+}
+.logo-divider {
+  width: 1px;
+  height: 32px;
+  background: var(--border);
+}
+.logo-text {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 2px;
+  line-height: 1.2;
+}
+.logo-text span {
+  display: block;
+  font-size: 0.65rem;
+  color: var(--red);
+  letter-spacing: 3px;
+}
+
+/* ── Buttons ─────────────────────────────────── */
+.btn {
+  padding: 8px 16px;
+  border-radius: 5px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  font-family: inherit;
+  transition: all 0.12s;
+  letter-spacing: 0.3px;
+}
+.btn:hover  { filter: brightness(1.08); transform: translateY(-1px); }
+.btn:active { transform: translateY(1px) !important; box-shadow: none !important; }
+
+.btn-outline {
+  background: transparent;
+  color: var(--muted);
+  border-color: var(--border);
+}
+.btn-outline:hover { border-color: var(--blue); color: var(--blue); background: var(--light); }
+
+.btn-red {
+  background: var(--red);
+  color: #fff;
+  border-color: var(--red2);
+  box-shadow: 0 3px 0 var(--red2);
+}
+.btn-blue {
+  background: var(--blue);
+  color: #fff;
+  border-color: var(--blue2);
+  box-shadow: 0 3px 0 var(--blue2);
+}
+.btn-white {
+  background: var(--white);
+  color: var(--text);
+  border-color: var(--border);
+  box-shadow: 0 3px 0 var(--border);
+}
+
+.toolbar { display: flex; gap: 8px; align-items: center; }
+
+/* ── Main Layout ─────────────────────────────── */
+.main {
+  display: flex;
+  flex: 1;
+  padding: 22px 20px;
+  gap: 18px;
+  max-width: 1380px;
+  margin: 0 auto;
+  width: 100%;
+  align-items: flex-start;
+}
+
+/* ── Panel ───────────────────────────────────── */
+.panel {
+  background: var(--white);
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  overflow: hidden;
+}
+.panel::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--red) 50%, var(--blue) 50%);
+}
+.panel-title {
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px solid var(--border);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+/* ── Prize Panel ─────────────────────────────── */
+.prize-panel { width: 238px; }
+
+.prize-item {
+  background: var(--light);
+  border-radius: 7px;
+  border: 1.5px solid var(--border);
+  border-left: 4px solid transparent;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: all 0.14s;
+}
+.prize-item:hover      { border-left-color: var(--blue); background: #EDF0FA; }
+.prize-item.active     { border-left-color: var(--red);  background: #FEF5F5; box-shadow: 0 2px 8px rgba(208,34,42,0.1); }
+.prize-item.exhausted  { opacity: 0.35; cursor: not-allowed; }
+.prize-item.exhausted:hover { border-left-color: transparent; background: var(--light); }
+
+.pi-name {
+  font-size: 0.9rem; font-weight: 700; color: var(--text);
+  margin-bottom: 2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.prize-item.active .pi-name { color: var(--red); }
+.pi-content {
+  font-size: 0.7rem; color: var(--muted);
+  margin-bottom: 7px; min-height: 12px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pi-footer { display: flex; justify-content: space-between; align-items: center; }
+.badge {
+  padding: 2px 7px; border-radius: 3px;
+  font-size: 0.65rem; font-weight: 900; letter-spacing: 0.5px;
+}
+.badge-full  { background: #E8F9EE; color: #1A8040; border: 1px solid #2ECC71; }
+.badge-part  { background: #FEF0F0; color: var(--red); border: 1px solid var(--red); }
+.badge-empty { background: #F2F2F2; color: #AAA; border: 1px solid #DDD; }
+.hint { margin-top: auto; font-size: 0.67rem; color: #BCC4D8; text-align: center; padding-top: 4px; }
+
+/* ── Center Wheel ────────────────────────────── */
+.wheel-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+/* Event title badge */
+.event-title {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  border: 1.5px solid var(--border);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+}
+.event-title-bar {
+  width: 5px;
+  align-self: stretch;
+}
+.event-title-bar.red  { background: var(--red); }
+.event-title-bar.blue { background: var(--blue); }
+.event-title-text {
+  background: #fff;
+  padding: 7px 18px;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--dark);
+}
+
+.wheel-outer {
+  position: relative;
+  width: 460px;
+  height: 460px;
+}
+
+/* Tri-color ring */
+.wheel-ring {
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--red)  0deg 120deg,
+    var(--white) 120deg 240deg,
+    var(--blue) 240deg 360deg
+  );
+  animation: ring-spin 10s linear infinite;
+  opacity: 0.65;
+}
+@keyframes ring-spin { to { transform: rotate(360deg); } }
+
+.wheel-ring-mask {
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 12px #F2F4FA;
+}
+
+#wheelCanvas {
+  position: relative;
+  z-index: 2;
+  width: 100%; height: 100%;
+  border-radius: 50%;
+  filter: drop-shadow(0 6px 20px rgba(0,0,0,0.15));
+}
+
+/* Pointer – red triangle pin */
+.pointer {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  width: 0; height: 0;
+  border-left: 13px solid transparent;
+  border-right: 13px solid transparent;
+  border-top: 32px solid var(--red);
+  filter: drop-shadow(0 3px 5px rgba(208,34,42,0.45));
+}
+
+/* SPIN button */
+.spin-btn {
+  padding: 14px 60px;
+  font-size: 1.3rem;
+  font-weight: 900;
+  font-family: 'Barlow Condensed', inherit;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  background: var(--red);
+  color: #fff;
+  border: 2px solid var(--red2);
+  border-radius: 6px;
+  cursor: pointer;
+  box-shadow: 0 5px 0 var(--red2), 0 8px 18px rgba(208,34,42,0.25);
+  transition: all 0.12s;
+  position: relative;
+  overflow: hidden;
+}
+.spin-btn::after {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; bottom: 0;
+  width: 5px;
+  background: rgba(255,255,255,0.2);
+}
+.spin-btn:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 0 var(--red2), 0 14px 22px rgba(208,34,42,0.35);
+}
+.spin-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 var(--red2);
+}
+.spin-btn:disabled {
+  background: #C8CEDF; border-color: #B0B8CE;
+  box-shadow: 0 4px 0 #B0B8CE; color: #8896B2; cursor: not-allowed;
+}
+
+.name-count {
+  font-size: 0.8rem; font-weight: 700; color: var(--muted);
+  background: #fff;
+  padding: 5px 18px; border-radius: 4px;
+  border: 1.5px solid var(--border);
+  letter-spacing: 0.5px;
+}
+
+/* ── Winners Panel ───────────────────────────── */
+.winners-panel { width: 210px; max-height: 560px; overflow-y: auto; }
+
+.winner-item {
+  background: var(--light);
+  border-radius: 6px;
+  border: 1.5px solid var(--border);
+  border-left: 4px solid var(--blue);
+  padding: 8px 12px;
+  font-size: 0.84rem; font-weight: 700;
+  animation: slide-in 0.25s ease-out;
+}
+@keyframes slide-in {
+  from { opacity: 0; transform: translateX(12px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+.wi-prize {
+  font-size: 0.65rem; font-weight: 900;
+  color: var(--red);
+  margin-bottom: 2px;
+  text-transform: uppercase; letter-spacing: 0.8px;
+}
+.no-winners { color: #C0CAE0; font-size: 0.78rem; text-align: center; padding: 28px 0; }
+
+/* ── Overlay / Modal ─────────────────────────── */
+.overlay {
+  position: fixed; inset: 0;
+  background: rgba(5,10,25,0.6);
+  backdrop-filter: blur(4px);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.22s;
+}
+.overlay.show { opacity: 1; pointer-events: all; }
+
+.modal {
+  background: #fff;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+  padding: 32px;
+  max-width: 600px; width: 92%;
+  max-height: 85vh; overflow-y: auto;
+  transform: scale(0.88) translateY(18px);
+  transition: transform 0.25s cubic-bezier(0.175,0.885,0.32,1.275);
+  position: relative;
+}
+.modal::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--red) 50%, var(--blue) 50%);
+  border-radius: 12px 12px 0 0;
+}
+.overlay.show .modal { transform: scale(1) translateY(0); overflow: auto; }
+.modal h2 {
+  font-size: 1.1rem; font-weight: 900;
+  color: var(--text);
+  margin-bottom: 20px;
+  display: flex; align-items: center; gap: 8px;
+  text-transform: uppercase; letter-spacing: 1px;
+}
+
+/* ── Winner Modal ────────────────────────────── */
+.winner-modal { text-align: center; overflow: visible; }
+
+.wm-logo-bar {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--dark);
+  padding: 8px 20px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+}
+.wm-logo-bar .wm-brand-text {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: 1rem; font-weight: 900;
+  color: #fff; letter-spacing: 4px; text-transform: uppercase;
+}
+
+.wm-label {
+  font-size: 0.75rem; font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase; letter-spacing: 3px;
+  margin-bottom: 4px;
+}
+.wm-name {
+  font-size: 3rem; font-weight: 900;
+  color: var(--dark);
+  margin: 8px 0 14px;
+  line-height: 1;
+}
+.wm-prize-tag {
+  display: inline-block;
+  background: var(--red);
+  color: #fff;
+  font-weight: 900; font-size: 0.95rem;
+  padding: 7px 24px;
+  border-radius: 4px;
+  border-bottom: 3px solid var(--red2);
+  margin-bottom: 28px;
+  text-transform: uppercase; letter-spacing: 1.5px;
+}
+
+/* ── Prize Settings ──────────────────────────── */
+.settings-header {
+  display: grid;
+  grid-template-columns: 1.5fr 2fr 68px 34px;
+  gap: 8px; margin-bottom: 6px;
+  font-size: 0.7rem; font-weight: 900;
+  color: var(--muted); padding: 0 2px;
+  text-transform: uppercase; letter-spacing: 0.8px;
+}
+.prize-row {
+  display: grid;
+  grid-template-columns: 1.5fr 2fr 68px 34px;
+  gap: 8px; align-items: center; margin-bottom: 8px;
+}
+.prize-row input {
+  background: var(--light); border: 1.5px solid var(--border);
+  color: var(--text); padding: 8px 10px;
+  border-radius: 5px; font-size: 0.83rem;
+  font-family: inherit; font-weight: 600;
+  width: 100%; outline: none; transition: border-color 0.15s;
+}
+.prize-row input:focus { border-color: var(--blue); background: #fff; }
+.prize-row input[type="number"] { text-align: center; }
+
+/* ── Import ──────────────────────────────────── */
+.form-group { margin-bottom: 16px; }
+.form-label {
+  display: block; font-size: 0.72rem; font-weight: 900;
+  color: var(--muted); margin-bottom: 7px;
+  text-transform: uppercase; letter-spacing: 0.8px;
+}
+.file-drop {
+  border: 2px dashed var(--border);
+  border-radius: 8px; background: var(--light);
+  padding: 22px 16px; text-align: center;
+  cursor: pointer; transition: all 0.15s;
+}
+.file-drop:hover { border-color: var(--blue); background: #EDF0FA; }
+.file-drop input[type="file"] { display: none; }
+.file-drop-icon { font-size: 1.8rem; margin-bottom: 6px; }
+.file-drop-text { font-size: 0.8rem; font-weight: 700; color: var(--muted); }
+.file-name { font-size: 0.75rem; font-weight: 700; color: var(--blue); margin-top: 4px; }
+
+.preview-box {
+  background: var(--light); border: 1.5px solid var(--border);
+  border-radius: 7px; padding: 12px;
+  max-height: 180px; overflow-y: auto;
+  font-size: 0.79rem; font-weight: 600; line-height: 1.9;
+  color: var(--text); margin-top: 10px;
+}
+.preview-ok {
+  font-size: 0.8rem; font-weight: 900;
+  color: #1A8040; margin-bottom: 4px;
+}
+.row-gap { display: flex; gap: 10px; margin-top: 16px; }
+
+/* ── Confetti ────────────────────────────────── */
+#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
+
+/* ── Scrollbar ───────────────────────────────── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--light); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--blue); }
+</style>
+</head>
+<body>
+
+<!-- ── Header ── -->
+<header>
+  <div class="logo-area">
+    <div class="logo-svg-wrap">
+      <img src="astone-logo.png" alt="ASTONE HELMETS" style="height:50px;width:auto;display:block;object-fit:contain">
+    </div>
+    <div class="logo-divider"></div>
+    <div class="logo-text">
+      ASTONE
+      <span>抽獎轉盤</span>
+    </div>
+  </div>
+  <div class="toolbar">
+    <button class="btn btn-outline" onclick="openImport()">📥 匯入 Excel</button>
+    <button class="btn btn-outline" onclick="openSettings()">🏆 獎項設定</button>
+    <button class="btn btn-red"     onclick="resetAll()" style="padding:8px 12px">🔄 重置</button>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- Left: Prize Panel -->
+  <div class="panel prize-panel">
+    <div class="panel-title">🏆 獎項列表</div>
+    <div id="prizeList"></div>
+    <div class="hint">點擊獎項切換當前抽獎</div>
+  </div>
+
+  <!-- Center: Wheel -->
+  <div class="wheel-section">
+    <div class="event-title">
+      <div class="event-title-bar red"></div>
+      <div class="event-title-text">ASTONE &nbsp;抽獎活動</div>
+      <div class="event-title-bar blue"></div>
+    </div>
+    <div class="wheel-outer">
+      <div class="wheel-ring"></div>
+      <div class="wheel-ring-mask"></div>
+      <div class="pointer"></div>
+      <canvas id="wheelCanvas" width="460" height="460"></canvas>
+    </div>
+    <button class="spin-btn" id="spinBtn" onclick="spin()" disabled>SPIN 🎡</button>
+    <div class="name-count" id="nameCount">— 尚未匯入名單 —</div>
+  </div>
+
+  <!-- Right: Winners -->
+  <div class="panel winners-panel">
+    <div class="panel-title">🎖 得獎名單</div>
+    <div id="winnerList"></div>
+  </div>
+
+</div>
+
+<!-- ── Import Modal ── -->
+<div class="overlay" id="importOverlay">
+  <div class="modal">
+    <h2>📥 匯入名單</h2>
+    <div class="form-group">
+      <div class="form-label">選擇 Excel 檔案（.xlsx / .xls / .csv）— 系統讀取第一欄為名單</div>
+      <div class="file-drop" onclick="document.getElementById('excelFile').click()">
+        <div class="file-drop-icon">📂</div>
+        <div class="file-drop-text">點擊選擇或拖曳 Excel 檔案</div>
+        <div class="file-name" id="fileName">尚未選擇檔案</div>
+        <input type="file" id="excelFile" accept=".xlsx,.xls,.csv" onchange="previewExcel(event)">
+      </div>
+    </div>
+    <div id="excelPreview"></div>
+    <div class="row-gap">
+      <button class="btn btn-red"   onclick="confirmImport()">✅ 確認匯入</button>
+      <button class="btn btn-white" onclick="closeOverlay('importOverlay')">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Prize Settings Modal ── -->
+<div class="overlay" id="settingsOverlay">
+  <div class="modal">
+    <h2>🏆 獎項設定</h2>
+    <div class="settings-header">
+      <div>獎項名稱</div><div>獎品內容</div><div style="text-align:center">名額</div><div></div>
+    </div>
+    <div id="settingsRows"></div>
+    <button class="btn btn-blue" onclick="addRow()" style="margin-top:6px;font-size:12px">＋ 新增獎項</button>
+    <div class="row-gap">
+      <button class="btn btn-red"   onclick="saveSettings()">✅ 儲存設定</button>
+      <button class="btn btn-white" onclick="closeOverlay('settingsOverlay')">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Winner Modal ── -->
+<div class="overlay" id="winnerOverlay">
+  <div class="modal winner-modal">
+    <div class="wm-logo-bar">
+      <img src="astone-logo.png" alt="ASTONE" style="height:32px;width:auto;filter:brightness(0) invert(1)">
+    </div>
+    <div class="wm-label">🎉 恭喜得獎</div>
+    <div class="wm-name"  id="wName">—</div>
+    <div class="wm-prize-tag" id="wPrize">—</div>
+    <br>
+    <button class="btn btn-red" onclick="closeWinner()"
+      style="padding:12px 48px;font-size:1rem;letter-spacing:3px;font-family:'Barlow Condensed',sans-serif;font-weight:900">
+      繼續抽獎
+    </button>
+  </div>
+</div>
+
+<canvas id="confetti"></canvas>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+/* ── Wheel Colors: Red / White / Blue palette ── */
+const COLORS = [
+  '#D0222A', '#1A3D9C',            // red, blue
+  '#111111', '#E8ECF8',            // dark, light blue-gray
+  '#A5181E', '#2A56CC',            // dark red, bright blue
+  '#F24550', '#4472E0',            // vivid red, vivid blue
+  '#7A0F13', '#0E2462',            // deep red, deep navy
+  '#F2868A', '#8AAEF5',            // soft red, soft blue
+  '#D0222A', '#1A3D9C',            // repeat core colors for more names
+  '#A5181E', '#2A56CC',
+];
+const isDark = c => !['#E8ECF8','#F2868A','#8AAEF5'].includes(c);
+
+/* ── State ── */
+let names       = [];
+let prizes      = [
+  { name: '特獎', content: '', quota: 1, winners: [] },
+  { name: '一獎', content: '', quota: 3, winners: [] },
+  { name: '二獎', content: '', quota: 5, winners: [] },
+];
+let activePrize  = 0;
+let spinning     = false;
+let angle        = 0;
+let pendingNames = [];
+let tempPrizes   = [];
+
+const canvas = document.getElementById('wheelCanvas');
+const ctx    = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+const cx = W / 2, cy = H / 2;
+
+/* ── Draw Wheel ── */
+function drawWheel() {
+  ctx.clearRect(0, 0, W, H);
+  const R = Math.min(W, H) / 2 - 4;
+
+  /* White disk */
+  ctx.beginPath();
+  ctx.arc(cx, cy, R + 2, 0, Math.PI * 2);
+  ctx.fillStyle = '#fff';
+  ctx.fill();
+
+  if (names.length === 0) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.fillStyle = '#F4F6FB';
+    ctx.fill();
+    ctx.strokeStyle = '#DDE2EF';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.font = 'bold 15px Noto Sans TC, "Microsoft JhengHei", sans-serif';
+    ctx.fillStyle = '#B0BAD8';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('請先匯入名單', cx, cy);
+    return;
+  }
+
+  const seg = (Math.PI * 2) / names.length;
+
+  names.forEach((name, i) => {
+    const a0    = angle + i * seg;
+    const a1    = a0 + seg;
+    const color = COLORS[i % COLORS.length];
+
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, R, a0, a1);
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(a0 + seg / 2);
+    const fs = Math.max(9, Math.min(14, 250 / names.length));
+    ctx.font = `700 ${fs}px "Noto Sans TC", "Microsoft JhengHei", sans-serif`;
+    ctx.fillStyle = isDark(color) ? '#fff' : '#111';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    const maxW = R * 0.60;
+    let label = name;
+    while (ctx.measureText(label).width > maxW && label.length > 1)
+      label = label.slice(0, -1);
+    if (label !== name) label += '…';
+    ctx.fillText(label, R - 14, 0);
+    ctx.restore();
+  });
+
+  /* Outer rim */
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, 0, Math.PI * 2);
+  ctx.strokeStyle = '#111';
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  /* Center knob: Red / White / Blue */
+  const kr = 24;
+  /* Red half */
+  ctx.beginPath();
+  ctx.arc(cx, cy, kr, Math.PI, 0);
+  ctx.fillStyle = '#D0222A';
+  ctx.fill();
+  /* Blue half */
+  ctx.beginPath();
+  ctx.arc(cx, cy, kr, 0, Math.PI);
+  ctx.fillStyle = '#1A3D9C';
+  ctx.fill();
+  /* White divider line */
+  ctx.beginPath();
+  ctx.moveTo(cx - kr, cy);
+  ctx.lineTo(cx + kr, cy);
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  /* Outer ring */
+  ctx.beginPath();
+  ctx.arc(cx, cy, kr, 0, Math.PI * 2);
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  /* A letter */
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 15px Barlow Condensed, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('A', cx, cy);
+}
+
+/* ── Spin ── */
+function spin() {
+  if (spinning || names.length === 0) return;
+  const prize = prizes[activePrize];
+  if (!prize || prize.winners.length >= prize.quota) {
+    alert('此獎項名額已滿，請選擇其他獎項！'); return;
+  }
+  spinning = true;
+  document.getElementById('spinBtn').disabled = true;
+
+  const spins    = 6 + Math.random() * 5;
+  const extra    = Math.random() * Math.PI * 2;
+  const total    = spins * Math.PI * 2 + extra;
+  const duration = 4000 + Math.random() * 2000;
+  const start    = performance.now();
+  const a0       = angle;
+  const easeOut  = t => 1 - Math.pow(1 - t, 4);
+
+  function frame(now) {
+    const t = Math.min((now - start) / duration, 1);
+    angle = a0 + total * easeOut(t);
+    drawWheel();
+    if (t < 1) { requestAnimationFrame(frame); return; }
+    spinning = false;
+    angle = angle % (Math.PI * 2);
+    const seg  = (Math.PI * 2) / names.length;
+    const norm = ((Math.PI * 1.5 - angle) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+    revealWinner(Math.floor(norm / seg) % names.length);
+  }
+  requestAnimationFrame(frame);
+}
+
+function revealWinner(idx) {
+  const winner = names[idx];
+  const prize  = prizes[activePrize];
+  prize.winners.push(winner);
+  names.splice(idx, 1);
+  document.getElementById('wName').textContent  = winner;
+  document.getElementById('wPrize').textContent =
+    `${prize.name}${prize.content ? '  ·  ' + prize.content : ''}`;
+  openOverlay('winnerOverlay');
+  renderPrizeList(); renderWinnerList(); updateCount(); drawWheel();
+  launchConfetti();
+}
+
+function closeWinner() {
+  closeOverlay('winnerOverlay');
+  const p = prizes[activePrize];
+  document.getElementById('spinBtn').disabled =
+    spinning || names.length === 0 || !p || p.winners.length >= p.quota;
+}
+
+/* ── Prize List ── */
+function renderPrizeList() {
+  const el = document.getElementById('prizeList');
+  el.innerHTML = '';
+  prizes.forEach((p, i) => {
+    const rem = p.quota - p.winners.length;
+    const div = document.createElement('div');
+    div.className = 'prize-item' +
+      (i === activePrize ? ' active' : '') +
+      (rem <= 0 ? ' exhausted' : '');
+    div.onclick = () => {
+      if (rem > 0 && !spinning) { activePrize = i; renderPrizeList(); updateCount(); }
+    };
+    const bc = rem <= 0 ? 'badge-empty' : rem === p.quota ? 'badge-full' : 'badge-part';
+    div.innerHTML = `
+      <div class="pi-name"  title="${escHtml(p.name)}">${i===activePrize?'▸ ':''}${escHtml(p.name)}</div>
+      <div class="pi-content" title="${escHtml(p.content)}">${escHtml(p.content)||'（未設定獎品）'}</div>
+      <div class="pi-footer">
+        <span style="font-size:.7rem;font-weight:700;color:var(--muted)">名額 ${p.quota}</span>
+        <span class="badge ${bc}">剩 ${rem}</span>
+      </div>`;
+    el.appendChild(div);
+  });
+}
+
+/* ── Winner List ── */
+function renderWinnerList() {
+  const el = document.getElementById('winnerList');
+  el.innerHTML = '';
+  const all = [];
+  prizes.forEach(p => p.winners.forEach(w => all.push({ w, pname: p.name })));
+  if (!all.length) { el.innerHTML = '<div class="no-winners">— 尚無得獎名單 —</div>'; return; }
+  [...all].reverse().forEach(({ w, pname }) => {
+    const d = document.createElement('div');
+    d.className = 'winner-item';
+    d.innerHTML = `<div class="wi-prize">${pname}</div><div>${w}</div>`;
+    el.appendChild(d);
+  });
+}
+
+/* ── Import ── */
+function openImport() {
+  document.getElementById('excelFile').value = '';
+  document.getElementById('excelPreview').innerHTML = '';
+  document.getElementById('fileName').textContent = '尚未選擇檔案';
+  pendingNames = [];
+  openOverlay('importOverlay');
+}
+function previewExcel(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  document.getElementById('fileName').textContent = '📄 ' + file.name;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const wb   = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+    const ws   = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(ws, { header: 1 });
+    pendingNames = rows.map(r => String(r[0] ?? '').trim()).filter(n => n.length > 0);
+    document.getElementById('excelPreview').innerHTML = `
+      <div class="preview-ok">✅ 找到 ${pendingNames.length} 筆名單</div>
+      <div class="preview-box">
+        ${pendingNames.slice(0, 30).map((n, i) => `<div>${i+1}. ${n}</div>`).join('')}
+        ${pendingNames.length > 30 ? `<div style="color:var(--muted)">……還有 ${pendingNames.length-30} 筆</div>` : ''}
+      </div>`;
+  };
+  reader.readAsArrayBuffer(file);
+}
+function confirmImport() {
+  if (!pendingNames.length) { alert('請先選擇 Excel 檔案！'); return; }
+  names = [...pendingNames];
+  prizes.forEach(p => p.winners = []);
+  angle = 0; activePrize = 0;
+  drawWheel(); updateCount(); renderPrizeList(); renderWinnerList();
+  closeOverlay('importOverlay');
+}
+
+/* ── Settings ── */
+function openSettings() {
+  tempPrizes = prizes.map(p => ({ ...p, winners: [...p.winners] }));
+  renderRows(); openOverlay('settingsOverlay');
+}
+function renderRows() {
+  const el = document.getElementById('settingsRows');
+  el.innerHTML = '';
+  tempPrizes.forEach((p, i) => {
+    const row = document.createElement('div');
+    row.className = 'prize-row';
+    row.innerHTML = `
+      <input type="text"   value="${escHtml(p.name)}"    placeholder="獎項名稱"
+        oninput="tempPrizes[${i}].name=this.value">
+      <input type="text"   value="${escHtml(p.content)}" placeholder="獎品內容（可空白）"
+        oninput="tempPrizes[${i}].content=this.value">
+      <input type="number" value="${p.quota}" min="1"
+        oninput="tempPrizes[${i}].quota=Math.max(1,parseInt(this.value)||1)">
+      <button class="btn" onclick="removeRow(${i})"
+        style="padding:5px 8px;font-size:11px;background:#FEF0F0;color:var(--red);border:1.5px solid var(--red)">✕</button>`;
+    el.appendChild(row);
+  });
+}
+function addRow() {
+  tempPrizes.push({ name:`獎項 ${tempPrizes.length+1}`, content:'', quota:1, winners:[] });
+  renderRows();
+}
+function removeRow(i) { tempPrizes.splice(i,1); renderRows(); }
+function saveSettings() {
+  prizes = tempPrizes.map((tp,i) => ({ ...tp, winners: prizes[i]?prizes[i].winners:[] }));
+  if (activePrize >= prizes.length) activePrize = 0;
+  renderPrizeList(); updateCount(); closeOverlay('settingsOverlay');
+}
+
+/* ── Reset ── */
+function resetAll() {
+  if (!confirm('確定要重置所有資料（名單＋得獎記錄）嗎？')) return;
+  names=[]; prizes.forEach(p=>p.winners=[]); angle=0; activePrize=0;
+  drawWheel(); updateCount(); renderPrizeList(); renderWinnerList();
+}
+
+/* ── Helpers ── */
+function updateCount() {
+  const el = document.getElementById('nameCount');
+  if (!names.length) {
+    const done = prizes.some(p => p.winners.length > 0);
+    el.textContent = done ? '🎊 名單已全部抽完！' : '— 尚未匯入名單 —';
+    document.getElementById('spinBtn').disabled = true; return;
+  }
+  el.textContent = `共 ${names.length} 人待抽`;
+  const p = prizes[activePrize];
+  document.getElementById('spinBtn').disabled =
+    spinning || !p || p.winners.length >= p.quota;
+}
+function escHtml(s) {
+  return String(s ?? '')
+    .replace(/&/g,'&amp;').replace(/"/g,'&quot;')
+    .replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function openOverlay(id)  { document.getElementById(id).classList.add('show'); }
+function closeOverlay(id) { document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('.overlay').forEach(o =>
+  o.addEventListener('click', e => {
+    if (e.target===o && o.id!=='winnerOverlay') closeOverlay(o.id);
+  })
+);
+
+/* ── Confetti: Red / White / Blue ── */
+function launchConfetti() {
+  const cv = document.getElementById('confetti');
+  cv.width = window.innerWidth; cv.height = window.innerHeight;
+  const c = cv.getContext('2d');
+  const palette = ['#D0222A','#1A3D9C','#ffffff','#F24550','#4472E0','#A5181E','#2A56CC'];
+  const shapes  = ['rect','rect','circle','star'];
+  const P = Array.from({ length: 200 }, () => ({
+    x: Math.random() * cv.width, y: -20,
+    vx: (Math.random()-0.5)*6, vy: Math.random()*4+2,
+    color: palette[Math.floor(Math.random()*palette.length)],
+    size: Math.random()*11+5,
+    r: Math.random()*Math.PI*2, vr: (Math.random()-0.5)*0.15,
+    shape: shapes[Math.floor(Math.random()*shapes.length)],
+  }));
+  let f = 0;
+  (function loop() {
+    c.clearRect(0,0,cv.width,cv.height);
+    let alive = false;
+    P.forEach(p => {
+      p.x+=p.vx; p.y+=p.vy; p.vy+=0.07; p.r+=p.vr;
+      if (p.y < cv.height+30) alive = true;
+      c.save(); c.translate(p.x,p.y); c.rotate(p.r);
+      c.fillStyle = p.color;
+      if (p.color === '#ffffff') { c.fillStyle='#fff'; c.strokeStyle='#DDE2EF'; c.lineWidth=0.5; }
+      if (p.shape==='circle') {
+        c.beginPath(); c.arc(0,0,p.size/2,0,Math.PI*2);
+        c.fill(); if(p.color==='#ffffff') c.stroke();
+      } else if (p.shape==='star') {
+        drawStar(c,5,p.size/2,p.size/4); c.fill();
+      } else {
+        c.fillRect(-p.size/2,-p.size/4,p.size,p.size/2);
+        if(p.color==='#ffffff') c.strokeRect(-p.size/2,-p.size/4,p.size,p.size/2);
+      }
+      c.restore();
+    });
+    if (alive && ++f<260) requestAnimationFrame(loop);
+    else c.clearRect(0,0,cv.width,cv.height);
+  })();
+}
+function drawStar(ctx,pts,outer,inner) {
+  ctx.beginPath();
+  for (let i=0; i<pts*2; i++) {
+    const r=i%2===0?outer:inner, a=(i*Math.PI)/pts-Math.PI/2;
+    i===0 ? ctx.moveTo(r*Math.cos(a),r*Math.sin(a))
+          : ctx.lineTo(r*Math.cos(a),r*Math.sin(a));
+  }
+  ctx.closePath();
+}
+
+/* ── Init ── */
+renderPrizeList(); renderWinnerList(); updateCount(); drawWheel();
+</script>
+</body>
+</html>
